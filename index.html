@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etsy 在线净利核价器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800">
+    <div id="app" class="max-w-7xl mx-auto px-4 py-8">
+        
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-orange-600 mb-2">Etsy 利润核算与定价工具</h1>
+            <p class="text-gray-500">专为新手卖家设计，精准核算每一笔订单的真实利润，避免隐性亏损</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- 左侧：输入与设置区 -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- 成本与售价设置 -->
+                <section class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center text-gray-700">
+                        <svg class="w-5 h-5 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        基础价格设置
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">产品采购成本 (RMB)</label>
+                            <input type="number" v-model.number="inputs.productCostRmb" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">产品售价 (USD)</label>
+                            <input type="number" v-model.number="inputs.salePriceUsd" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">买家支付运费 (USD) <span class="text-xs text-orange-500 font-normal ml-1">包邮填0</span></label>
+                            <input type="number" v-model.number="inputs.buyerShippingUsd" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 物流参数设置 -->
+                <section class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center text-gray-700">
+                        <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                        物流实际成本估算
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">长 (cm)</label>
+                            <input type="number" v-model.number="inputs.length" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">宽 (cm)</label>
+                            <input type="number" v-model.number="inputs.width" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">高 (cm)</label>
+                            <input type="number" v-model.number="inputs.height" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">实重 (kg)</label>
+                            <input type="number" v-model.number="inputs.weight" class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" placeholder="0.0" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">物流单价 (RMB/kg)</label>
+                            <input type="number" v-model.number="inputs.shippingRateRmb" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">体积重除数</label>
+                            <select v-model.number="inputs.volumeDivisor" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 bg-white">
+                                <option value="5000">5000 (标准快递)</option>
+                                <option value="6000">6000 (部分专线)</option>
+                                <option value="8000">8000 (海运/大件)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-blue-50 rounded-lg text-sm text-blue-800 flex justify-between items-center">
+                        <span>当前计费重量: <strong>{{ calculatedWeight.toFixed(2) }} kg</strong> (体积重: {{ volumeWeight.toFixed(2) }} kg)</span>
+                        <span>预估运费成本: <strong>¥{{ estimatedShippingCostRmb.toFixed(2) }}</strong></span>
+                    </div>
+                </section>
+
+                <!-- 平台费率与汇率设置 -->
+                <section class="glass-panel rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold flex items-center text-gray-700">
+                            <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            费率与汇率 (基于 HKD 结算)
+                        </h2>
+                        <button @click="showAdvanced = !showAdvanced" class="text-sm text-purple-600 hover:text-purple-800 focus:outline-none">
+                            {{ showAdvanced ? '收起高级设置' : '展开高级设置' }}
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                            <span class="text-sm font-medium text-gray-700">开启 Offsite Ads (站外广告)</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="inputs.useOffsiteAds" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                        <div v-if="inputs.useOffsiteAds" class="flex items-center">
+                            <select v-model.number="inputs.offsiteAdsRate" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500">
+                                <option value="0.15">15% (默认费率)</option>
+                                <option value="0.12">12% (年销过万强制费率)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div v-show="showAdvanced" class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-gray-100">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">USD 转 RMB 汇率</label>
+                            <input type="number" v-model.number="rates.usdToRmb" class="w-full px-2 py-1 text-sm rounded border border-gray-300" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">USD 转 HKD 汇率</label>
+                            <input type="number" v-model.number="rates.usdToHkd" class="w-full px-2 py-1 text-sm rounded border border-gray-300" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">交易费率</label>
+                            <input type="number" v-model.number="fees.transactionRate" class="w-full px-2 py-1 text-sm rounded border border-gray-300 bg-gray-100" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">支付处理费率</label>
+                            <input type="text" value="4% + 2 HKD" class="w-full px-2 py-1 text-sm rounded border border-gray-300 bg-gray-100 text-gray-500" readonly>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右侧：结果与建议区 (Sticky) -->
+            <div class="lg:col-span-5 relative">
+                <div class="sticky top-8 space-y-6">
+                    
+                    <!-- 核心利润仪表盘 -->
+                    <section class="glass-panel rounded-2xl p-6 border-t-4 border-green-500">
+                        <h2 class="text-lg font-semibold mb-4 text-gray-700">单笔订单净利分析</h2>
+                        
+                        <div class="flex justify-between items-end mb-6">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">预计净利润 (RMB)</p>
+                                <p :class="['text-4xl font-bold', results.netProfitRmb >= 0 ? 'text-green-600' : 'text-red-500']">
+                                    {{ results.netProfitRmb >= 0 ? '¥' : '-¥' }}{{ Math.abs(results.netProfitRmb).toFixed(2) }}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500 mb-1">净利润率</p>
+                                <p :class="['text-2xl font-bold', results.profitMargin >= 0 ? 'text-green-600' : 'text-red-500']">
+                                    {{ results.profitMargin.toFixed(1) }}%
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 成本拆解条 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                <span>营收分布构成</span>
+                                <span>总流水: ¥{{ results.totalRevenueRmb.toFixed(2) }}</span>
+                            </div>
+                            <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex" v-if="results.totalRevenueRmb > 0">
+                                <div class="h-full bg-orange-400" :style="{ width: percent(results.productCostRmb, results.totalRevenueRmb) + '%' }" title="产品成本"></div>
+                                <div class="h-full bg-blue-400" :style="{ width: percent(estimatedShippingCostRmb, results.totalRevenueRmb) + '%' }" title="物流成本"></div>
+                                <div class="h-full bg-purple-400" :style="{ width: percent(results.totalPlatformFeesRmb, results.totalRevenueRmb) + '%' }" title="平台总扣费"></div>
+                                <div class="h-full bg-green-500" :style="{ width: Math.max(0, percent(results.netProfitRmb, results.totalRevenueRmb)) + '%' }" title="净利润"></div>
+                            </div>
+                            <div class="w-full h-4 bg-red-200 rounded-full" v-else></div>
+                            
+                            <div class="flex flex-wrap gap-3 mt-3 text-xs text-gray-600">
+                                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-orange-400 mr-1"></span>产品成本 ¥{{ results.productCostRmb.toFixed(2) }}</div>
+                                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-400 mr-1"></span>实际运费 ¥{{ estimatedShippingCostRmb.toFixed(2) }}</div>
+                                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-purple-400 mr-1"></span>平台扣费 ¥{{ results.totalPlatformFeesRmb.toFixed(2) }}</div>
+                                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-500 mr-1"></span>净利润</div>
+                            </div>
+                        </div>
+
+                        <!-- 扣费明细 -->
+                        <div class="mt-6 border-t border-gray-100 pt-4">
+                            <h3 class="text-sm font-semibold text-gray-700 mb-2">Etsy 平台扣费明细 (转换为RMB展示)</h3>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex justify-between"><span>上架费 ($0.20)</span> <span>¥{{ results.listingFeeRmb.toFixed(2) }}</span></li>
+                                <li class="flex justify-between"><span>交易费 (6.5%) <span class="text-xs text-gray-400">(含运费计算)</span></span> <span>¥{{ results.transactionFeeRmb.toFixed(2) }}</span></li>
+                                <li class="flex justify-between"><span>支付处理费 (4% + HKD 2)</span> <span>¥{{ results.paymentProcessingFeeRmb.toFixed(2) }}</span></li>
+                                <li class="flex justify-between"><span>货币转换费 (2.5%)</span> <span>¥{{ results.currencyConversionFeeRmb.toFixed(2) }}</span></li>
+                                <li class="flex justify-between" v-if="inputs.useOffsiteAds"><span class="text-purple-600">站外广告费 ({{ inputs.offsiteAdsRate * 100 }}%)</span> <span class="text-purple-600">¥{{ results.offsiteAdsFeeRmb.toFixed(2) }}</span></li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- 新手避坑与定价建议 -->
+                    <section class="glass-panel rounded-2xl p-6 bg-gradient-to-br from-indigo-50 to-white border border-indigo-100">
+                        <h2 class="text-lg font-semibold mb-3 text-indigo-800 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            新手定价策略建议
+                        </h2>
+                        
+                        <div class="space-y-4 text-sm text-gray-700 leading-relaxed">
+                            <div class="p-3 bg-white rounded-lg shadow-sm border border-indigo-50">
+                                <p class="font-medium text-indigo-700 mb-1">建议一：警惕“隐形”的物流成本</p>
+                                <p>如果商品尺寸差异大，<strong class="text-red-500">切勿在同一个链接(Listing)里放不同尺寸的变体！</strong>Etsy 变体只能共用一个运费模板，这会导致大尺寸亏邮费，或小尺寸邮费吓跑客户。必须拆分为不同商品上架。</p>
+                            </div>
+
+                            <div class="p-3 bg-white rounded-lg shadow-sm border border-indigo-50">
+                                <p class="font-medium text-indigo-700 mb-1">建议二：“包邮”与“不包邮”的组合拳</p>
+                                <p>Etsy 非常鼓励 <strong>Free Shipping</strong> (如满$35包邮)，会有流量扶持。建议策略：</p>
+                                <ul class="list-disc pl-5 mt-1 text-gray-600">
+                                    <li>**轻小件（运费便宜）：** 强烈建议将运费藏在售价中（包邮）。买家结账无负担。</li>
+                                    <li>**重件/抛货：** 单独设置运费模板。因为包邮会导致售价看起来高得离谱，反而没有点击率。</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3 bg-white rounded-lg shadow-sm border border-indigo-50">
+                                <p class="font-medium text-indigo-700 mb-1">建议三：平台抽成的基数陷阱</p>
+                                <p>别忘了！Etsy 的 6.5% 交易费和 4% 支付费，是<strong class="text-red-500">基于“商品售价 + 运费”的总额</strong>收取的。向买家多收运费并不能避开抽成，计算利润时务必看清左侧的“平台总扣费”。</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, reactive } = Vue
+
+        createApp({
+            setup() {
+                // 默认汇率 (可更新)
+                const rates = reactive({
+                    usdToRmb: 7.25,
+                    usdToHkd: 7.82,
+                    hkdToRmb: 0.92 // 近似值，实际由 usdToRmb / usdToHkd 计算更准，此处简单处理
+                })
+
+                // 平台常量费率 (基于香港账户)
+                const fees = reactive({
+                    listingFeeUsd: 0.20,
+                    transactionRate: 0.065,
+                    paymentRate: 0.04,
+                    paymentFixedHkd: 2.00,
+                    currencyConversionRate: 0.025
+                })
+
+                // 用户输入
+                const inputs = reactive({
+                    productCostRmb: 50,
+                    salePriceUsd: 29.99,
+                    buyerShippingUsd: 0,
+                    
+                    // 物流
+                    length: 15,
+                    width: 10,
+                    height: 5,
+                    weight: 0.3,
+                    shippingRateRmb: 85, // 假设 85元/kg
+                    volumeDivisor: 5000,
+                    
+                    // 广告
+                    useOffsiteAds: false,
+                    offsiteAdsRate: 0.15
+                })
+
+                const showAdvanced = ref(false)
+
+                // 计算体积重与计费重
+                const volumeWeight = computed(() => {
+                    if (!inputs.length || !inputs.width || !inputs.height) return 0;
+                    return (inputs.length * inputs.width * inputs.height) / inputs.volumeDivisor;
+                })
+
+                const calculatedWeight = computed(() => {
+                    return Math.max(inputs.weight || 0, volumeWeight.value);
+                })
+
+                // 预估实际物流成本 (人民币)
+                const estimatedShippingCostRmb = computed(() => {
+                    return calculatedWeight.value * (inputs.shippingRateRmb || 0);
+                })
+
+                // 核心利润计算
+                const results = computed(() => {
+                    // 1. 营收总额
+                    const orderTotalUsd = (inputs.salePriceUsd || 0) + (inputs.buyerShippingUsd || 0);
+                    const totalRevenueRmb = orderTotalUsd * rates.usdToRmb;
+
+                    // 2. 费用计算 (先统一算作USD或HKD，最后转RMB展示)
+                    const listingFeeRmb = fees.listingFeeUsd * rates.usdToRmb;
+                    
+                    // 交易费 (订单总额 * 6.5%)
+                    const transactionFeeUsd = orderTotalUsd * fees.transactionRate;
+                    const transactionFeeRmb = transactionFeeUsd * rates.usdToRmb;
+
+                    // 支付处理费 (订单总额 * 4% + 2 HKD) 
+                    const paymentProcessingFeeUsd = (orderTotalUsd * fees.paymentRate) + (fees.paymentFixedHkd / rates.usdToHkd);
+                    const paymentProcessingFeeRmb = paymentProcessingFeeUsd * rates.usdToRmb;
+
+                    // 货币转换费 (假设提现到HKD账户，销售是USD，扣除前两项费用的金额收取 2.5%)
+                    const amountSubjectToConversionUsd = orderTotalUsd - transactionFeeUsd - paymentProcessingFeeUsd;
+                    const currencyConversionFeeUsd = amountSubjectToConversionUsd * fees.currencyConversionRate;
+                    const currencyConversionFeeRmb = currencyConversionFeeUsd * rates.usdToRmb;
+
+                    // 站外广告费 (如果开启，按订单总额收取)
+                    const offsiteAdsFeeUsd = inputs.useOffsiteAds ? (orderTotalUsd * inputs.offsiteAdsRate) : 0;
+                    const offsiteAdsFeeRmb = offsiteAdsFeeUsd * rates.usdToRmb;
+
+                    // 平台总扣费
+                    const totalPlatformFeesRmb = listingFeeRmb + transactionFeeRmb + paymentProcessingFeeRmb + currencyConversionFeeRmb + offsiteAdsFeeRmb;
+
+                    // 3. 最终净利 = 总营收 - 产品成本 - 实际物流成本 - 平台扣费
+                    const netProfitRmb = totalRevenueRmb - (inputs.productCostRmb || 0) - estimatedShippingCostRmb.value - totalPlatformFeesRmb;
+                    
+                    // 4. 利润率
+                    const profitMargin = totalRevenueRmb > 0 ? (netProfitRmb / totalRevenueRmb) * 100 : 0;
+
+                    return {
+                        totalRevenueRmb,
+                        productCostRmb: inputs.productCostRmb || 0,
+                        listingFeeRmb,
+                        transactionFeeRmb,
+                        paymentProcessingFeeRmb,
+                        currencyConversionFeeRmb,
+                        offsiteAdsFeeRmb,
+                        totalPlatformFeesRmb,
+                        netProfitRmb,
+                        profitMargin
+                    }
+                })
+
+                // 辅助函数：计算百分比用于渲染进度条
+                const percent = (value, total) => {
+                    if (!total || total <= 0) return 0;
+                    return (value / total) * 100;
+                }
+
+                return {
+                    inputs,
+                    rates,
+                    fees,
+                    showAdvanced,
+                    volumeWeight,
+                    calculatedWeight,
+                    estimatedShippingCostRmb,
+                    results,
+                    percent
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
